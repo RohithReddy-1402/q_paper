@@ -2,6 +2,7 @@ import { title } from 'framer-motion/client';
 import React, { useEffect, useState ,useRef} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from './ToastContext';
+import { RewardCard, RewardPaperBlock, RewardRail, RewardStrip } from './RewardBanners';
 import { Download, Loader2, Check } from 'lucide-react';
 import { Helmet } from "react-helmet-async";
 import Fuse from 'fuse.js';
@@ -203,7 +204,12 @@ const handleDisplay = async (event, key) => {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+      {/* On very wide screens the empty margins on either side hold a sticky reward rail. */}
+      <div className="mx-auto flex justify-center gap-4 px-4">
+        <div className="hidden w-[200px] shrink-0 py-6 min-[1720px]:block">
+          <RewardRail side="left" isLoggedIn={isLoggedIn} onLoginClick={onLoginClick} />
+        </div>
+      <main className="min-w-0 max-w-7xl flex-1 px-0 py-6 sm:px-6 lg:px-8 min-[1720px]:px-0">
         <div className="mb-8">
           <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
             <SearchAutocomplete
@@ -367,9 +373,27 @@ const handleDisplay = async (event, key) => {
           </div>
         )}
 
+        <RewardStrip isLoggedIn={isLoggedIn} onLoginClick={onLoginClick} className="mb-6" />
+
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredPapers.slice(0, 40).map((paper, index) => (
-            <div key={paper.r2Key ? `${paper.r2Key}-${index}` : index} className="bg-white overflow-hidden shadow rounded-lg cursor-pointer" onClick={(e) => handleDisplay(e, paper.r2Key)}>
+            <React.Fragment key={paper.r2Key ? `${paper.r2Key}-${index}` : index}>
+              {/* Phones: paper-shaped reward blocks through the list (after the 3rd paper, then every 8th). */}
+              {index >= 3 && (index - 3) % 8 === 0 && (
+                <RewardPaperBlock
+                  variant={(index - 3) / 8}
+                  isLoggedIn={isLoggedIn}
+                  onLoginClick={onLoginClick}
+                  className="sm:hidden"
+                />
+              )}
+              {/* Tablet/desktop grid: one tall card after the 6th paper. */}
+              {index === 6 && (
+                <div className="hidden sm:block">
+                  <RewardCard isLoggedIn={isLoggedIn} onLoginClick={onLoginClick} className="h-full" />
+                </div>
+              )}
+            <div className="bg-white overflow-hidden shadow rounded-lg cursor-pointer" onClick={(e) => handleDisplay(e, paper.r2Key)}>
               <div className="p-5 h-7/10">
                 <div className="flex items-center">
                   <div className="flex-shrink-0 bg-blue-500 rounded-md p-3">
@@ -409,6 +433,7 @@ const handleDisplay = async (event, key) => {
                 </div>
               </div>
             </div>
+            </React.Fragment>
           ))}
         </div>
 
@@ -422,6 +447,10 @@ const handleDisplay = async (event, key) => {
           </div>
         )}
       </main>
+        <div className="hidden w-[200px] shrink-0 py-6 min-[1720px]:block">
+          <RewardRail side="right" isLoggedIn={isLoggedIn} onLoginClick={onLoginClick} />
+        </div>
+      </div>
 
       <section className="bg-gray-50 border-t border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8">

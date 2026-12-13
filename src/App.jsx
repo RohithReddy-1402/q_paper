@@ -36,6 +36,7 @@ const Profile = lazy(() => import("./components/profile/Profile"));
 const NotificationsPage = lazy(() => import("./components/notifications/NotificationsPage"));
 const AdminPayouts = lazy(() => import("./components/profile/AdminPayouts"));
 // const Campus3D = lazy(() => import("./components/campus/Campus3D"));
+const RewardBannersPreview = lazy(() => import("./components/RewardBannersPreview"));
 import { ToastProvider, useToast } from "./components/ToastContext";
 import { apiFetch, clearToken } from "./services/api";
 import { GoogleOAuthProvider } from "@react-oauth/google";
@@ -239,6 +240,7 @@ function App_main() {
               <ContributeModal
                 user={user}
                 isLoading={handleLoading}
+                questionPapers={questionPapers}
                 onLoadClose={() => setIsLoad(false)}
               />
             }
@@ -296,6 +298,18 @@ function App_main() {
             }
           />
           {/* <Route path="/nit-kkr/campus" element={<Campus3D />} /> */}
+          {import.meta.env.DEV && (
+            <Route
+              path="/nit-kkr-pyqs/banners"
+              element={
+                <RewardBannersPreview
+                  isLoggedIn={isLoggedIn}
+                  onLoginClick={handleLoginPage}
+                  papersCount={questionPapers.length}
+                />
+              }
+            />
+          )}
           <Route path="/nit-kkr/contact" element={<ContactPage />} />
           <Route path="/nit-kkr/donate" element={<Donate />} />
           <Route

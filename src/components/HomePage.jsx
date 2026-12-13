@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import CrackerShotsEffect from "./celebration";
 import AutoHangingBoard from "./hangingBoard";
 import AdSenseAd from "./AdSenseAd";
+import { RewardLeaderboard, RewardSteps, RewardStrip } from "./RewardBanners";
 import { Link } from "react-router-dom";
 import DiwaliCelebration from "./diwali";
 const HomePage = ({
@@ -220,6 +221,12 @@ const HomePage = ({
                 </>
               )}
             </div>
+            {/* Phones: the wide banner is ~2.5 screens down, so surface the offer right under the buttons. */}
+            <RewardStrip
+              isLoggedIn={isLoggedIn}
+              onLoginClick={onLoginClick}
+              className="mt-5 text-left lg:hidden"
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-6 max-w-lg mt-12">
@@ -292,6 +299,16 @@ const HomePage = ({
         </div>
       </main>
 
+      <section className="relative z-10 px-8 pb-12">
+        <div className="max-w-5xl mx-auto">
+          <RewardLeaderboard
+            isLoggedIn={isLoggedIn}
+            onLoginClick={onLoginClick}
+            papersCount={questionPapers.length}
+          />
+        </div>
+      </section>
+
       <section className="relative z-0 px-8 py-16  border-t border-indigo-100">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">
@@ -350,6 +367,15 @@ const HomePage = ({
             </Link>
             .
           </p>
+        </div>
+      </section>
+      <section className="relative z-0 px-8 py-12 border-t border-indigo-100">
+        <div className="max-w-5xl mx-auto">
+          <RewardSteps
+            isLoggedIn={isLoggedIn}
+            onLoginClick={onLoginClick}
+            papersCount={questionPapers.length}
+          />
         </div>
       </section>
       <section className="relative z-0 px-8 py-16 border-t border-indigo-100 bg-white/40">

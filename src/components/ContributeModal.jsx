@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './Modal.css';
 import { Helmet } from 'react-helmet-async';
 import { useToast } from './ToastContext';
@@ -6,7 +6,9 @@ import { useNavigate } from 'react-router-dom';
 import {handleUpload }from "../services/r2.service"
 import { BookOpen } from 'lucide-react';
 import RewardsGuideModal from './profile/RewardsGuideModal';
-function ContributeModal({ user,onLoadClose,isLoading }) {
+import CourseCombobox from './CourseCombobox';
+import { buildCourseCatalog, defaultPaperYear } from '../utils/courseCatalog';
+function ContributeModal({ user,onLoadClose,isLoading,questionPapers }) {
 
   const [guideOpen, setGuideOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -17,6 +19,15 @@ function ContributeModal({ user,onLoadClose,isLoading }) {
   const [semester, setSemester] = useState('');
   const [subCode, setSubCode] = useState('');
   const { addToast } = useToast();
+  // Syllabus courses + subjects of papers already in the DB.
+  const catalog = useMemo(() => buildCourseCatalog(questionPapers), [questionPapers]);
+  const handleCourseSelect = (course) => {
+    setSubCode(course.code);
+    setSubject(course.title);
+    setTitle(course.title);
+    setSemester(course.semester || '');
+    setYear((y) => y || defaultPaperYear());
+  };
   const nav = useNavigate();
   const totalFields = 7;
   const filledFields = [title, subject, semester, subCode, year, institution, file].filter(Boolean).length;
@@ -107,6 +118,7 @@ function ContributeModal({ user,onLoadClose,isLoading }) {
           </button>
         </div>
         <form className="modal-form" onSubmit={handleSubmit}>
+          <CourseCombobox catalog={catalog} onSelect={handleCourseSelect} />
           <div className="form-group">
             <label htmlFor="title">Paper Title</label>
             <input
